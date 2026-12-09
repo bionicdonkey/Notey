@@ -348,3 +348,51 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(SessionTools.sha256Hex(Array("abc".utf8)), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
     }
 }
+
+final class LineIndexTests: XCTestCase {
+    func testLinesAndOffsets() {
+        let ix = LineIndex("ab\n\ncde")
+        XCTAssertEqual(ix.lineCount, 3)
+        XCTAssertEqual(ix.line(forOffset: 0), 0)
+        XCTAssertEqual(ix.line(forOffset: 2), 0)  // just before the newline
+        XCTAssertEqual(ix.line(forOffset: 3), 1)  // the empty line
+        XCTAssertEqual(ix.line(forOffset: 4), 2)
+        XCTAssertEqual(ix.line(forOffset: 7), 2)  // the very end
+        XCTAssertEqual(ix.lineRange(2), NSRange(location: 4, length: 3))
+        XCTAssertEqual(ix.lineRange(1), NSRange(location: 3, length: 0))
+        XCTAssertEqual(ix.offset(line: 2, column: 99), 7)
+    }
+
+    func testTrailingNewlineStartsAnEmptyLine() {
+        let ix = LineIndex("a\n")
+        XCTAssertEqual(ix.lineCount, 2)
+        XCTAssertEqual(ix.lineRange(1), NSRange(location: 2, length: 0))
+        XCTAssertEqual(LineIndex("").lineCount, 1)
+    }
+
+    func testSurrogatePairsCountAsTwoUnits() {
+        let ix = LineIndex("𝄞\nx")
+        XCTAssertEqual(ix.lineStart(1), 3)
+    }
+
+    func testLargeText() {
+        let text = String(repeating: "line\n", count: 200_000)
+        XCTAssertEqual(LineIndex(text).lineCount, 200_001)
+    }
+}
+
+final class LanguageGuessTests: XCTestCase {
+    func testExtensionsThenFallbacks() {
+        XCTAssertEqual(Languages.guess(fileName: "a.RS", head: "", tail: ""), "rust")
+        XCTAssertEqual(Languages.guess(fileName: "x.yml", head: "", tail: ""), "yaml")
+        XCTAssertEqual(Languages.guess(fileName: "Makefile", head: "", tail: ""), "makefile")
+        XCTAssertEqual(Languages.guess(fileName: "run", head: "#!/bin/sh", tail: ""), "sh")
+        XCTAssertNil(Languages.guess(fileName: "notes.txt", head: "hello", tail: ""))
+        XCTAssertEqual(Languages.displayName("python3"), "Python")
+        XCTAssertEqual(Languages.displayName(nil), "Plain Text")
+    }
+
+    func testEveryLanguageInTheMenuHasUniqueId() {
+        XCTAssertEqual(Set(Languages.all.map(\.id)).count, Languages.all.count)
+    }
+}

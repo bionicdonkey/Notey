@@ -28,19 +28,19 @@ public struct SortOptions: Sendable {
 public enum TextOps {
     static func isSpace(_ s: Unicode.Scalar) -> Bool { s.properties.isWhitespace }
 
-    static func trimStart(_ s: String) -> String {
+    public static func trimStart(_ s: String) -> String {
         var v = Substring(s).unicodeScalars
         while let f = v.first, isSpace(f) { v.removeFirst() }
         return String(v)
     }
 
-    static func trimEnd(_ s: String) -> String {
+    public static func trimEnd(_ s: String) -> String {
         var v = Substring(s).unicodeScalars
         while let l = v.last, isSpace(l) { v.removeLast() }
         return String(v)
     }
 
-    static func isBlank(_ s: String) -> Bool { s.unicodeScalars.allSatisfy(isSpace) }
+    public static func isBlank(_ s: String) -> Bool { s.unicodeScalars.allSatisfy(isSpace) }
 
     /// Orders by UTF-8 bytes, which is Unicode scalar order (what the Linux app compares).
     static func bytesLess(_ a: String, _ b: String) -> Bool { a.utf8.lexicographicallyPrecedes(b.utf8) }

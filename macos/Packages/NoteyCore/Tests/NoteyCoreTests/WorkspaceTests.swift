@@ -235,3 +235,15 @@ final class WorkspaceTests: XCTestCase {
         XCTAssertNotNil(w.active)
     }
 }
+
+final class LightSnapshotTests: XCTestCase {
+    func testLightSnapshotNamesBuffersWithoutCopyingText() {
+        let w = Workspace()
+        let u = w.newUntitled()
+        u.initialText = "typed"
+        let snap = w.snapshot(includeText: false)
+        XCTAssertEqual(snap.session.tabs[0].bufferFile, TabRecord.bufferFileName(for: u.id))
+        XCTAssertTrue(snap.buffers.isEmpty)
+        XCTAssertEqual(w.snapshot().buffers.count, 1)
+    }
+}

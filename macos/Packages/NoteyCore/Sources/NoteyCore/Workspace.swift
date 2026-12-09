@@ -30,12 +30,15 @@ public final class Document {
     public var textProvider: (() -> String)?
     /// Set by the editor: refresh cursor, selection and scroll position into `record`.
     public var refresh: (() -> Void)?
+    /// Set by the editor: the text length in UTF-16 units, without copying the text.
+    public var textLengthProvider: (() -> Int)?
 
     public var id: String { record.id }
     public var path: String? { record.path }
     public var isUntitled: Bool { record.path == nil }
     public var isDirty: Bool { get { record.dirty } set { record.dirty = newValue } }
     public var text: String { textProvider?() ?? initialText }
+    public var hasText: Bool { (textLengthProvider?() ?? initialText.utf16.count) > 0 }
 
     public init(record: TabRecord) { self.record = record }
 
@@ -115,7 +118,7 @@ public final class Workspace {
         } else if loaded.decoded.confidence == .guessed {
             d.banner = .guessedEncoding(loaded.decoded.encoding.label)
         }
-        if let a = active, a.isUntitled, !a.isDirty, a.text.isEmpty, documents.count >= 1 {
+        if let a = active, a.isUntitled, !a.isDirty, !a.hasText {
             let i = documents.firstIndex { $0 === a }!
             untitledNumbers[a.id] = nil
             documents[i] = d
@@ -127,6 +130,15 @@ public final class Workspace {
         return (d, false)
     }
 
+    /// A tab was saved to (or moved to) `path`: it is no longer an untitled tab.
+    public func didAssign(path: String, to d: Document) {
+        let c = Self.canonical(path)
+        d.record.path = c
+        d.record.title = (c as NSString).lastPathComponent
+        untitledNumbers[d.id] = nil
+        recent.push(c)
+    }
+
     // MARK: closing
 
     /// Closes a tab and remembers it. Closing the last tab leaves a fresh Untitled one.
@@ -135,11 +147,10 @@ public final class Workspace {
         guard let i = documents.firstIndex(where: { $0.id == id }) else { return nil }
         let d = documents.remove(at: i)
         d.refresh?()
-        let text = d.text
         var rec = d.record
         rec.bufferFile = nil
-        let keepsText = rec.needsBuffer(hasText: !text.isEmpty)
-        let entry = ClosedTab(record: rec, text: keepsText ? text : nil)
+        let keepsText = rec.needsBuffer(hasText: d.hasText)
+        let entry = ClosedTab(record: rec, text: keepsText ? d.text : nil)
         closed.insert(entry, at: 0)
         if closed.count > maxClosedTabs { closed.removeLast(closed.count - maxClosedTabs) }
         untitledNumbers[d.id] = nil
@@ -236,18 +247,19 @@ public final class Workspace {
 
     // MARK: session
 
-    public func snapshot(now: Date = Date()) -> SessionSnapshot {
+    /// With `includeText` false the open tabs' text is not copied (their buffer files are written
+    /// separately, on edit); `buffers` then holds only the closed tabs'.
+    public func snapshot(includeText: Bool = true, now: Date = Date()) -> SessionSnapshot {
         var s = Session()
         s.savedAt = Int64(now.timeIntervalSince1970)
         s.activeTab = activeID
         var buffers = [String: String]()
         for d in documents {
             d.refresh?()
-            let text = d.text
             var rec = d.record
-            if rec.needsBuffer(hasText: !text.isEmpty) {
+            if rec.needsBuffer(hasText: d.hasText) {
                 rec.bufferFile = TabRecord.bufferFileName(for: rec.id)
-                buffers[rec.bufferFile!] = text
+                if includeText { buffers[rec.bufferFile!] = d.text }
             } else {
                 rec.bufferFile = nil
             }

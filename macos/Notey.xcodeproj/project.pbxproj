@@ -1,0 +1,370 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AD490761ECC5E4F495B1ACCF /* NoteyCore in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = 25FFB4966DD02A6B009FBAFE /* NoteyCore */;
+		};
+		C0BBEE758D97C17A21F5ABBF /* NoteyCore in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = 25FFB4966DD02A6B009FBAFE /* NoteyCore */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4EE5C6BC5D1C62A9A7D95845 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7F0EE39F32429E3FEA54824E;
+			remoteInfo = Notey;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		27D7A065989F1498C6464638 /* Notey.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Notey.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		2E0786B2D5570C9B290B480B /* NoteyUnitTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = NoteyUnitTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		101EDBBA62FD19420715F107 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		47045D9290CB58BF84B98E4B /* Tests/UnitTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests/UnitTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7440D93F50BA5B9970246EF3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0BBEE758D97C17A21F5ABBF /* NoteyCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8F5E1858B067645F88679674 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD490761ECC5E4F495B1ACCF /* NoteyCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A2C978E52A76F0AA9F68BB5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				27D7A065989F1498C6464638 /* Notey.app */,
+				2E0786B2D5570C9B290B480B /* NoteyUnitTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2B731CEFC6751AAE0EC69B98 = {
+			isa = PBXGroup;
+			children = (
+				101EDBBA62FD19420715F107 /* App */,
+				47045D9290CB58BF84B98E4B /* Tests/UnitTests */,
+				0A2C978E52A76F0AA9F68BB5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		59A1A40E43E3CF2099B5513C /* NoteyUnitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E2AA69124E844519AFFA6426 /* Build configuration list for PBXNativeTarget "NoteyUnitTests" */;
+			buildPhases = (
+				F7DA2084A4DC3498BAB5F05C /* Sources */,
+				7440D93F50BA5B9970246EF3 /* Frameworks */,
+				F1BE4DA29547275F67A9103D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1F0DC7C9C30C89C46EFD0BCD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				47045D9290CB58BF84B98E4B /* Tests/UnitTests */,
+			);
+			name = NoteyUnitTests;
+			packageProductDependencies = (
+				25FFB4966DD02A6B009FBAFE /* NoteyCore */,
+			);
+			productName = NoteyUnitTests;
+			productReference = 2E0786B2D5570C9B290B480B /* NoteyUnitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7F0EE39F32429E3FEA54824E /* Notey */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 28B21427567584CDF95C6C5E /* Build configuration list for PBXNativeTarget "Notey" */;
+			buildPhases = (
+				476395FBB5C7534521F64DC5 /* Sources */,
+				8F5E1858B067645F88679674 /* Frameworks */,
+				74B067334F701F892CC482DE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				101EDBBA62FD19420715F107 /* App */,
+			);
+			name = Notey;
+			packageProductDependencies = (
+				25FFB4966DD02A6B009FBAFE /* NoteyCore */,
+			);
+			productName = Notey;
+			productReference = 27D7A065989F1498C6464638 /* Notey.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 4704357D31391BE81C31195C /* Build configuration list for PBXProject "Notey" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7AD17FA350224E832735E58D /* XCLocalSwiftPackageReference */,
+			);
+			productRefGroup = 0A2C978E52A76F0AA9F68BB5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7F0EE39F32429E3FEA54824E /* Notey */,
+				59A1A40E43E3CF2099B5513C /* NoteyUnitTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		74B067334F701F892CC482DE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F1BE4DA29547275F67A9103D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		476395FBB5C7534521F64DC5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7DA2084A4DC3498BAB5F05C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1F0DC7C9C30C89C46EFD0BCD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7F0EE39F32429E3FEA54824E /* Notey */;
+			targetProxy = 4EE5C6BC5D1C62A9A7D95845 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		01ECB329B304881A251A593F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.2;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		7E2A64B7D21C324C672EA134 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.2;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		829D095C970BBC3B00F08C49 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = casa.alera.Notey.unit;
+				PRODUCT_NAME = NoteyUnitTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Notey.app/Contents/MacOS/Notey";
+			};
+			name = Release;
+		};
+		980BF4B6D591712C5711A1A4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = casa.alera.Notey.unit;
+				PRODUCT_NAME = NoteyUnitTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Notey.app/Contents/MacOS/Notey";
+			};
+			name = Debug;
+		};
+		A3B2DD640B4E97C4F838B090 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Notey-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Notey;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 14.0;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "GPL-3.0-or-later";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				PRODUCT_BUNDLE_IDENTIFIER = casa.alera.Notey;
+				PRODUCT_MODULE_NAME = Notey;
+				PRODUCT_NAME = Notey;
+			};
+			name = Debug;
+		};
+		D2473AB71CFB7E8793B7628C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Notey-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Notey;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_LSMinimumSystemVersion = 14.0;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "GPL-3.0-or-later";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				PRODUCT_BUNDLE_IDENTIFIER = casa.alera.Notey;
+				PRODUCT_MODULE_NAME = Notey;
+				PRODUCT_NAME = Notey;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		28B21427567584CDF95C6C5E /* Build configuration list for PBXNativeTarget "Notey" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A3B2DD640B4E97C4F838B090 /* Debug */,
+				D2473AB71CFB7E8793B7628C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4704357D31391BE81C31195C /* Build configuration list for PBXProject "Notey" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E2A64B7D21C324C672EA134 /* Debug */,
+				01ECB329B304881A251A593F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E2AA69124E844519AFFA6426 /* Build configuration list for PBXNativeTarget "NoteyUnitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				980BF4B6D591712C5711A1A4 /* Debug */,
+				829D095C970BBC3B00F08C49 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7AD17FA350224E832735E58D /* XCLocalSwiftPackageReference "Packages/NoteyCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/NoteyCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		25FFB4966DD02A6B009FBAFE /* NoteyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7AD17FA350224E832735E58D /* XCLocalSwiftPackageReference "Packages/NoteyCore" */;
+			productName = NoteyCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
