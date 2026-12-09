@@ -53,7 +53,7 @@ Deliberate differences, because the platform differs:
 | Lossy save | numeric references | each unmappable character becomes `?` |
 | Session folder | `~/.local/share/notey/session` | `~/Library/Application Support/Notey/session` |
 | Default app per file type, `.desktop`, `RecentManager` | yes | not applicable: Finder's "Open With" and Get Info do this |
-| Syntax highlighting | GtkSourceView (about 300 languages) | the app's own highlighter (see below) |
+| Syntax highlighting | GtkSourceView (about 300 languages) | the app's own table-driven highlighter in `NoteyCore` (`Highlighter.swift`): the languages in the Language menu, no per-language grammar fidelity. Off above 5 MB; only the area around the viewport is painted |
 
 ## What the macOS app does not have yet
 
@@ -62,11 +62,10 @@ save with atomic writes, encodings and line endings (status bar menus), size tie
 guard, the session (unsaved text survives quit, SIGTERM and a crash; restore reconciles with the file
 on disk), external-change banners, recent files, reopen closed tab, line numbers, auto-indent,
 indent and unindent, cut and copy of the current line, line operations, case conversion, comment
-toggling, go to line, zoom, word wrap, Preferences, command-line `+LINE FILE` and `FILE:LINE`.
+toggling, syntax highlighting, go to line, zoom, word wrap, Preferences, command-line `+LINE FILE` and `FILE:LINE`.
 
 Not there yet:
 
-- Syntax highlighting
 - The spec's find bar (§8): regular expressions, whole word, search in selection and in all open tabs,
   history. The app uses macOS's built-in find bar meanwhile
 - Minimap, show whitespace, right margin guide, auto-closing brackets, style schemes

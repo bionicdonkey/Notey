@@ -8,6 +8,10 @@ final class EditorPane: NSObject, NSTextViewDelegate {
     let textView: NoteyTextView
     private var ruler: LineNumberRuler!
     private var loading = false
+    private var coloring: SyntaxColoring!
+
+    /// The language to colour the text as; nil or unsupported means plain.
+    var language: String? { didSet { coloring.setLanguage(language) } }
 
     /// Called after every user edit.
     var onEdit: ((EditorPane) -> Void)?
@@ -51,6 +55,7 @@ final class EditorPane: NSObject, NSTextViewDelegate {
         ruler = LineNumberRuler(scrollView: scrollView, textView: textView)
         scrollView.verticalRulerView = ruler
         scrollView.rulersVisible = Settings.shared.lineNumbers
+        coloring = SyntaxColoring(textView: textView, scrollView: scrollView)
 
         doc.textProvider = { [weak self] in self?.textView.string ?? "" }
         doc.refresh = { [weak self] in self?.captureViewState() }
@@ -68,6 +73,7 @@ final class EditorPane: NSObject, NSTextViewDelegate {
         loading = false
         ruler.invalidate()
         restoreViewState()
+        coloring.textChanged()
     }
 
     /// Replaces the text as the user would (undoable), e.g. a reload that keeps history.
@@ -201,6 +207,7 @@ final class EditorPane: NSObject, NSTextViewDelegate {
     func textDidChange(_ notification: Notification) {
         guard !loading else { return }
         doc.isDirty = true
+        coloring.textChanged()
         onEdit?(self)
         onSelection?(self)
     }

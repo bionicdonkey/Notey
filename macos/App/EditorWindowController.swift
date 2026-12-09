@@ -241,6 +241,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, TabStr
         if case .guessedEncoding? = d.banner { guess = true }
         var note: String?
         if d.readOnly { note = "Read-only" } else if d.largeFile { note = "Large file" }
+        panes[d.id]?.language = effectiveLanguage(d)
         statusBar.update(position: pos, language: Languages.displayName(effectiveLanguage(d)), indentation: indent, encoding: enc,
                          encodingIsGuess: guess, lineEnding: d.record.lineEnding.label, zoom: "\(Int((Settings.shared.zoom * 100).rounded()))%", note: note)
     }
