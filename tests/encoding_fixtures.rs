@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 
 fn fixture(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/encodings").join(name)
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("spec/fixtures/encodings").join(name)
 }
 
 struct Case {

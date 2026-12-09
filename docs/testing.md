@@ -76,7 +76,7 @@ Both install `libgtk-4-dev libadwaita-1-dev libgtksourceview-5-dev xvfb` and the
 | Layer | Where | What it proves | Display |
 | --- | --- | --- | --- |
 | Unit | `src/**` (`#[cfg(test)]`) | Every rule of the GTK-free core: encodings, line endings, comment toggling, text operations, search queries, session model and store, the single writer thread, settings, CLI arguments, quick-bar reordering | no |
-| Encoding fixtures | `tests/encoding_fixtures.rs`, `tests/fixtures/encodings/` | Real files in 13 encodings and line-ending styles are detected, decoded and saved back byte for byte; lossy conversion is reported | no |
+| Encoding fixtures | `tests/encoding_fixtures.rs`, `spec/fixtures/encodings/` | Real files in 13 encodings and line-ending styles are detected, decoded and saved back byte for byte; lossy conversion is reported | no |
 | Properties | `tests/properties.rs` (proptest) | Round trips and invariants hold for arbitrary input: encodings, line endings, comment toggle twice, sort/dedupe idempotence, indent/unindent, session JSON, drag reordering is a permutation, nothing panics on garbage | no |
 | Window scenarios | `tests/headless_gtk/` | The real window driven through its actions: restore after quit and crash, saving, external changes, comments and line operations, find and replace, status bar, settings, quick bar, preferences, menus and shortcuts all wired to real actions | yes |
 | Process smoke | `tests/process_smoke.rs` | The real binary: opens files from the command line, survives `kill -9` and restores, shuts down cleanly on `SIGTERM`, sets aside a corrupt session, leaves a newer-version session alone | yes |

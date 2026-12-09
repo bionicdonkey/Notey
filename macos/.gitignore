@@ -1,0 +1,6 @@
+.build/
+.dd/
+.swiftpm/
+build/
+xcuserdata/
+*.xcarchive

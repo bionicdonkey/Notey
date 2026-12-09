@@ -8,6 +8,8 @@ on:
       - main
     paths-ignore:
       - 'docs/**'
+      - 'macos/**'
+      - '.github/workflows/macos.yml'
       - '**.md'
     tags:
       - 'v*'

@@ -359,7 +359,7 @@ text/markdown;text/x-*;application/json;application/x-yaml;...`, metainfo, symbo
 
 | Layer | What | How |
 | --- | --- | --- |
-| `core::encoding` | detection order, BOM handling, UTF-16 without BOM, legacy fixtures (cp1251, cp1252, Shift_JIS, GBK, KOI8-R), lossy reporting, round trips | unit + property tests, fixtures in `tests/fixtures/encodings/` |
+| `core::encoding` | detection order, BOM handling, UTF-16 without BOM, legacy fixtures (cp1251, cp1252, Shift_JIS, GBK, KOI8-R), lossy reporting, round trips | unit + property tests, fixtures in `spec/fixtures/encodings/` |
 | `core::line_ending` | LF/CRLF/CR/mixed detection, normalise/apply, empty and no-trailing-newline files | unit |
 | `core::comment` | table-driven per §7.4 across `//`, `#`, `--`, `<!-- -->`, `/* */` | unit |
 | `core::text_ops` | sort variants, dedupe, join, case, indent/unindent, move/duplicate at buffer edges | unit |

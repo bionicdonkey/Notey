@@ -54,7 +54,7 @@ pub fn scenarios() -> Vec<Scenario> {
         scenario("ui_status_bar_shows_bom_and_flags_guessed_encodings", |env| {
             let sb = env.sandbox();
             let win = env.window(&sb);
-            let fx = |n: &str| std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/encodings").join(n)).unwrap();
+            let fx = |n: &str| std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec/fixtures/encodings").join(n)).unwrap();
             open_ok(&win, &sb.write("bom.txt", fx("utf8_bom_crlf.txt")));
             assert_eq!(mb(&win.status.encoding), "UTF-8 BOM");
             assert_eq!(mb(&win.status.line_ending), "CRLF");
