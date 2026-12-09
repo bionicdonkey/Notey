@@ -53,6 +53,7 @@ Deliberate differences, because the platform differs:
 | Invalid regex message | the engine's error text | Foundation's generic "The value “…” is invalid."; ICU's detail is not exposed by `NSRegularExpression` |
 | Lossy save | numeric references | each unmappable character becomes `?` |
 | Session folder | `~/.local/share/notey/session` | `~/Library/Application Support/Notey/session` |
+| Quick-actions bar | a bar under the title bar, edited in Preferences (arrows, drag, separators) | the window's toolbar, edited with View ▸ Customize Toolbar… (drag buttons in and out, add spaces; macOS remembers it). View ▸ Hide Toolbar hides it, View ▸ Restore Default Toolbar resets it. 23 actions rather than 25: Comment and Uncomment are one Toggle Comment button |
 | Default app per file type, `.desktop`, `RecentManager` | yes | not applicable: Finder's "Open With" and Get Info do this |
 | Syntax highlighting | GtkSourceView (about 300 languages) | the app's own table-driven highlighter in `NoteyCore` (`Highlighter.swift`): the languages in the Language menu, no per-language grammar fidelity. Off above 5 MB; only the area around the viewport is painted |
 
@@ -63,7 +64,7 @@ save with atomic writes, encodings and line endings (status bar menus), size tie
 guard, the session (unsaved text survives quit, SIGTERM and a crash; restore reconciles with the file
 on disk), external-change banners, recent files, reopen closed tab, line numbers, auto-indent,
 indent and unindent, cut and copy of the current line, line operations, case conversion, comment
-toggling, syntax highlighting, the find and replace bar (regular expressions, whole word, match case, search in the selection or in all open tabs, match highlighting and counter, history, Replace All as one undo step), go to line, zoom, word wrap, Preferences, command-line `+LINE FILE` and `FILE:LINE`.
+toggling, syntax highlighting, the find and replace bar (regular expressions, whole word, match case, search in the selection or in all open tabs, match highlighting and counter, history, Replace All as one undo step), the customisable toolbar, go to line, zoom, word wrap, Preferences, command-line `+LINE FILE` and `FILE:LINE`.
 
 Not there yet:
 

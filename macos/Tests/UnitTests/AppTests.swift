@@ -299,3 +299,83 @@ final class FindBarTests: XCTestCase {
         XCTAssertEqual(controller.currentPane!.textView.selectedRange(), NSRange(location: 4, length: 6))
     }
 }
+
+final class QuickActionTests: XCTestCase {
+    func testIdentifiersAreUniqueAndTheDefaultsAreKnown() {
+        let ids = QuickActions.all.map(\.id)
+        XCTAssertEqual(Set(ids).count, ids.count)
+        for id in QuickActions.defaultIDs where id != .space && id != .flexibleSpace {
+            XCTAssertNotNil(QuickActions.action(for: id), "\(id.rawValue) is a default but not an action")
+        }
+        XCTAssertEqual(QuickActions.allowedIDs.count, ids.count + 2)
+    }
+
+    func testEveryActionHasAPictureALabelAndATip() {
+        for a in QuickActions.all {
+            XCTAssertNotNil(QuickActions.image(for: a), "\(a.id): no image (symbol \(a.symbol ?? "glyph \(a.glyph)"))")
+            XCTAssertFalse(a.label.isEmpty)
+            XCTAssertFalse(a.tip.isEmpty)
+        }
+    }
+
+    func testEveryActionCanBeAnswered() {
+        let controller = EditorWindowController()
+        for a in QuickActions.all {
+            switch a.kind {
+            case .controller(let sel): XCTAssertTrue(controller.responds(to: sel), "\(a.id)")
+            case .responder(let sel): XCTAssertTrue(NSTextView.instancesRespond(to: sel), "\(a.id)")
+            case .line: break
+            }
+        }
+    }
+
+    func testTheToolbarIsCustomisableAndBuildsEveryItem() throws {
+        let controller = EditorWindowController()
+        let toolbar = try XCTUnwrap(controller.window?.toolbar)
+        XCTAssertTrue(toolbar.allowsUserCustomization)
+        XCTAssertTrue(toolbar.autosavesConfiguration)
+        for a in QuickActions.all {
+            let item = try XCTUnwrap(controller.toolbar(toolbar, itemForItemIdentifier: .init(a.id), willBeInsertedIntoToolbar: false), a.id)
+            XCTAssertEqual(item.action, #selector(EditorWindowController.quickAction(_:)))
+            XCTAssertTrue(item.target === controller)
+        }
+        XCTAssertNil(controller.toolbar(toolbar, itemForItemIdentifier: .init("nonsense"), willBeInsertedIntoToolbar: false))
+    }
+
+    func testLineActionsRunOnTheEditor() throws {
+        let dir = NSTemporaryDirectory() + "notey-qa-\(UUID().uuidString)"
+        setenv("NOTEY_SESSION_DIR", dir, 1)
+        defer { unsetenv("NOTEY_SESSION_DIR"); try? FileManager.default.removeItem(atPath: dir) }
+        let controller = EditorWindowController()
+        controller.start()
+        let pane = try XCTUnwrap(controller.currentPane)
+        pane.load("b\na")
+        pane.textView.setSelectedRange(NSRange(location: 0, length: 3))
+        let toolbar = try XCTUnwrap(controller.window?.toolbar)
+        let undo = try XCTUnwrap(pane.textView.undoManager)
+        undo.groupsByEvent = false  // no run loop here: close each press's undo group by hand
+        func press(_ id: String) {
+            let item = controller.toolbar(toolbar, itemForItemIdentifier: .init(id), willBeInsertedIntoToolbar: false)!
+            let edits = id != "undo" && id != "redo"  // undoing inside an open group is an error
+            if edits { undo.beginUndoGrouping() }
+            controller.quickAction(item)
+            if edits { undo.endUndoGrouping() }
+        }
+        press("sort")
+        XCTAssertEqual(pane.textView.string, "a\nb")
+        press("upper")
+        XCTAssertEqual(pane.textView.string, "A\nB")
+        press("undo")
+        XCTAssertEqual(pane.textView.string, "a\nb")
+        press("redo")
+        XCTAssertEqual(pane.textView.string, "A\nB")
+    }
+
+    func testRestoreDefaultToolbarReplacesWhatIsThere() throws {
+        let controller = EditorWindowController()
+        let toolbar = try XCTUnwrap(controller.window?.toolbar)
+        toolbar.insertItem(withItemIdentifier: .init("reload"), at: 0)
+        controller.restoreDefaultToolbar(nil)
+        XCTAssertEqual(toolbar.items.map(\.itemIdentifier), QuickActions.defaultIDs)
+    }
+}

@@ -2,7 +2,7 @@ import AppKit
 import NoteyCore
 
 /// Context menus, the status-bar pickers, the toolbar, and menu validation.
-extension EditorWindowController: NSMenuItemValidation, NSToolbarDelegate {
+extension EditorWindowController: NSMenuItemValidation, NSToolbarDelegate, NSToolbarItemValidation {
     // MARK: tab context menu
 
     func tabContextMenu(for id: String) -> NSMenu? {
@@ -132,33 +132,67 @@ extension EditorWindowController: NSMenuItemValidation, NSToolbarDelegate {
     // MARK: toolbar
 
     func installToolbar(in w: NSWindow) {
-        let t = NSToolbar(identifier: "NoteyToolbar")
+        let t = NSToolbar(identifier: "NoteyQuickActions")
         t.delegate = self
         t.displayMode = .iconOnly
+        t.allowsUserCustomization = true
+        t.autosavesConfiguration = true
         w.toolbar = t
         w.toolbarStyle = .unified
     }
 
-    private static let toolbarIDs: [NSToolbarItem.Identifier] = [.init("new"), .init("open"), .init("save"), .flexibleSpace, .init("find")]
-
-    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { Self.toolbarIDs }
-    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { Self.toolbarIDs }
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { QuickActions.defaultIDs }
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] { QuickActions.allowedIDs }
 
     func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
-        let spec: [String: (String, String, Selector)] = [
-            "new": ("plus", "New Tab", #selector(newTab(_:))),
-            "open": ("folder", "Open", #selector(openDocument(_:))),
-            "save": ("square.and.arrow.down", "Save", #selector(saveDocument(_:))),
-            "find": ("magnifyingglass", "Find", #selector(showFind(_:))),
-        ]
-        guard let (symbol, label, action) = spec[id.rawValue] else { return nil }
+        guard let a = QuickActions.action(for: id) else { return nil }
         let item = NSToolbarItem(itemIdentifier: id)
-        item.label = label
-        item.toolTip = label
-        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
+        item.label = a.label
+        item.paletteLabel = a.label
+        item.toolTip = a.tip
+        item.image = QuickActions.image(for: a)
+        item.isBordered = true
         item.target = self
-        item.action = action
+        item.action = #selector(quickAction(_:))
         return item
+    }
+
+    /// Every toolbar button comes here; what it does depends on the action it stands for.
+    @objc func quickAction(_ sender: NSToolbarItem) {
+        guard let a = QuickActions.action(for: sender.itemIdentifier) else { return }
+        switch a.kind {
+        case .responder(let sel):
+            if let tv = currentPane?.textView { window?.makeFirstResponder(tv) }
+            NSApp.sendAction(sel, to: nil, from: sender)
+        case .controller(let sel):
+            perform(sel, with: sender)
+        case .line(let op):
+            if let tv = textView { run(op, in: tv) }
+        }
+    }
+
+    @objc func undoEdit(_ sender: Any?) { textView?.undoManager?.undo() }
+    @objc func redoEdit(_ sender: Any?) { textView?.undoManager?.redo() }
+
+    /// Back to the starting set of buttons.
+    @objc func restoreDefaultToolbar(_ sender: Any?) {
+        guard let t = window?.toolbar else { return }
+        while !t.items.isEmpty { t.removeItem(at: 0) }
+        for (i, id) in QuickActions.defaultIDs.enumerated() { t.insertItem(withItemIdentifier: id, at: i) }
+    }
+
+    func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
+        guard let a = QuickActions.action(for: item.itemIdentifier) else { return true }
+        let d = workspace.active
+        switch a.id {
+        case "reload": return d?.path != nil
+        case "save", "save-all": return d != nil
+        case "undo": return textView?.undoManager?.canUndo ?? false
+        case "redo": return textView?.undoManager?.canRedo ?? false
+        case "cut", "copy", "paste", "indent", "unindent", "comment", "duplicate", "delete-line", "sort", "upper", "lower":
+            return textView?.isEditable ?? false || a.id == "copy"
+        default: return true
+        }
     }
 
     // MARK: validation
