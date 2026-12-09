@@ -177,4 +177,12 @@ extension EditorWindowController {
         refreshChrome()
         persister.manifestChanged()
     }
+
+    // MARK: find
+
+    @objc func showFind(_ sender: Any?) { find.show(replace: false) }
+    @objc func showReplace(_ sender: Any?) { find.show(replace: true) }
+    @objc func findNext(_ sender: Any?) { find.findStep(forward: true) }
+    @objc func findPrevious(_ sender: Any?) { find.findStep(forward: false) }
+    @objc func useSelectionForFind(_ sender: Any?) { find.useSelectionForFind() }
 }

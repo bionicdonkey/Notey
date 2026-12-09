@@ -32,6 +32,7 @@ struct PreferencesView: View {
     @AppStorage(Settings.Key.defaultBOM) private var defaultBOM = false
     @AppStorage(Settings.Key.rememberSession) private var rememberSession = true
     @AppStorage(Settings.Key.dateFormat) private var dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+    @AppStorage("rememberSearchHistory") private var rememberSearchHistory = true
     @State private var cleared = false
 
     var body: some View {
@@ -77,6 +78,7 @@ struct PreferencesView: View {
 
             Form {
                 Toggle("Remember tabs between sessions", isOn: $rememberSession)
+                Toggle("Remember search history", isOn: $rememberSearchHistory)
                 Button("Clear Saved Session") {
                     SessionStore(dir: SessionStore.defaultDir()).clear()
                     cleared = true

@@ -48,8 +48,9 @@ Deliberate differences, because the platform differs:
 | Area | Linux | macOS |
 | --- | --- | --- |
 | Shortcuts | Ctrl | Command. Go to line is ⌘L (⌘G is Find Next), Replace is ⌥⌘F, tabs 1 to 9 are ⌘1 to ⌘9 |
-| Regular expressions | PCRE2 (GLib) | ICU (`NSRegularExpression`). Common syntax is the same; lookbehind length rules, `\h`, `\R` and Unicode classes differ |
+| Regular expressions (find bar) | PCRE2 (GLib) | ICU (`NSRegularExpression`). Common syntax is the same; lookbehind length rules, `\h`, `\R` and Unicode classes differ |
 | Legacy encodings | `encoding_rs` (WHATWG tables) | Foundation's converters. Detection of a guessed legacy encoding is a heuristic of our own and is always shown as a guess |
+| Invalid regex message | the engine's error text | Foundation's generic "The value “…” is invalid."; ICU's detail is not exposed by `NSRegularExpression` |
 | Lossy save | numeric references | each unmappable character becomes `?` |
 | Session folder | `~/.local/share/notey/session` | `~/Library/Application Support/Notey/session` |
 | Default app per file type, `.desktop`, `RecentManager` | yes | not applicable: Finder's "Open With" and Get Info do this |
@@ -62,15 +63,15 @@ save with atomic writes, encodings and line endings (status bar menus), size tie
 guard, the session (unsaved text survives quit, SIGTERM and a crash; restore reconciles with the file
 on disk), external-change banners, recent files, reopen closed tab, line numbers, auto-indent,
 indent and unindent, cut and copy of the current line, line operations, case conversion, comment
-toggling, syntax highlighting, go to line, zoom, word wrap, Preferences, command-line `+LINE FILE` and `FILE:LINE`.
+toggling, syntax highlighting, the find and replace bar (regular expressions, whole word, match case, search in the selection or in all open tabs, match highlighting and counter, history, Replace All as one undo step), go to line, zoom, word wrap, Preferences, command-line `+LINE FILE` and `FILE:LINE`.
 
 Not there yet:
 
-- The spec's find bar (§8): regular expressions, whole word, search in selection and in all open tabs,
-  history. The app uses macOS's built-in find bar meanwhile
 - Minimap, show whitespace, right margin guide, auto-closing brackets, style schemes
 - Markdown list continuation
 - Detecting that an edit was undone back to the saved text (the tab stays marked as modified)
+
+Find bar limits: above 50 MB matches are not counted (Find Next still works); above 10,000 matches only the ones nearest the caret are highlighted; the all-tabs list shows the first 5,000 matches.
 
 Not verified by automation: keyboard-driven tab drags, VoiceOver on the custom tab strip (it is one
 custom-drawn view), and Intel-versus-Apple-silicon behaviour beyond what the unit tests exercise.

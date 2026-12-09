@@ -18,6 +18,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, TabStr
     let banner = BannerView()
     let statusBar = StatusBarView()
     let toast = ToastView()
+    lazy var find = FindCoordinator(owner: self)
     let editorHost = NSView()
     var currentPane: EditorPane?
     private var settingsObserver: NSObjectProtocol?
@@ -31,6 +32,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, TabStr
         if !w.setFrameUsingName("NoteyMainWindow") { w.center() }
         self.init(window: w)
         w.delegate = self
+        // Creating the shared settings posts a defaults-changed notification; do it before the
+        // observer exists, or the observer would read the settings while they are being created.
+        _ = Settings.shared
         buildUI(in: w)
         settingsObserver = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.settingsChanged()
@@ -47,10 +51,12 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, TabStr
         editorHost.translatesAutoresizingMaskIntoConstraints = false
         statusBar.translatesAutoresizingMaskIntoConstraints = false
         toast.translatesAutoresizingMaskIntoConstraints = false
+        let findBar = find.bar
+        findBar.translatesAutoresizingMaskIntoConstraints = false
 
         let content = NSView()
         w.contentView = content
-        for v in [tabStrip, banner, editorHost, statusBar, toast] { content.addSubview(v) }
+        for v in [tabStrip, banner, findBar, editorHost, statusBar, toast] { content.addSubview(v) }
         NSLayoutConstraint.activate([
             tabStrip.topAnchor.constraint(equalTo: content.topAnchor),
             tabStrip.leadingAnchor.constraint(equalTo: content.leadingAnchor),
@@ -59,7 +65,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, TabStr
             banner.topAnchor.constraint(equalTo: tabStrip.bottomAnchor),
             banner.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             banner.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            editorHost.topAnchor.constraint(equalTo: banner.bottomAnchor),
+            findBar.topAnchor.constraint(equalTo: banner.bottomAnchor),
+            findBar.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            findBar.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            editorHost.topAnchor.constraint(equalTo: findBar.bottomAnchor),
             editorHost.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             editorHost.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             editorHost.bottomAnchor.constraint(equalTo: statusBar.topAnchor),
@@ -126,11 +135,18 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, TabStr
         p.onEdit = { [weak self] pane in
             guard let self else { return }
             if pane.doc.isUntitled, pane.doc.record.language == nil, self.workspace.active === pane.doc { self.redetectLanguage(pane.doc) }
+            if self.workspace.active === pane.doc { self.find.textEdited() }
             self.persister.edited(pane.doc)
             self.updateTabsAndWindow()
         }
+        p.textView.onEscape = { [weak self] in
+            guard let self, self.find.isOpen else { return false }
+            self.find.close()
+            return true
+        }
         p.onSelection = { [weak self] pane in
             guard let self, self.workspace.active === pane.doc else { return }
+            self.find.selectionMoved()
             self.updateStatus()
             self.persister.manifestChanged()
         }
@@ -169,7 +185,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, TabStr
             p.setWordWrap(Settings.shared.wordWrap)
         }
         refreshChrome()
-        window?.makeFirstResponder(p.textView)
+        if find.isOpen { find.tabChanged() } else { window?.makeFirstResponder(p.textView) }
         persister?.manifestChanged()
     }
 

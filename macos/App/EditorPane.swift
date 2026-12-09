@@ -41,8 +41,7 @@ final class EditorPane: NSObject, NSTextViewDelegate {
         textView.isAutomaticDataDetectionEnabled = false
         textView.isContinuousSpellCheckingEnabled = false
         textView.smartInsertDeleteEnabled = false
-        textView.usesFindBar = true
-        textView.isIncrementalSearchingEnabled = true
+        textView.usesFindBar = false
         textView.isVerticallyResizable = true
         textView.autoresizingMask = [.width]
         textView.textContainerInset = NSSize(width: 4, height: 6)

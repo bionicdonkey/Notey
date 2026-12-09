@@ -112,12 +112,11 @@ enum MainMenu {
         }
 
         submenu("Find") { m in
-            let f = #selector(NSResponder.performTextFinderAction(_:))
-            add(m, "Find…", f, "f", tag: Int(NSTextFinder.Action.showFindInterface.rawValue))
-            add(m, "Find and Replace…", f, "f", [.command, .option], tag: Int(NSTextFinder.Action.showReplaceInterface.rawValue))
-            add(m, "Find Next", f, "g", tag: Int(NSTextFinder.Action.nextMatch.rawValue))
-            add(m, "Find Previous", f, "g", [.command, .shift], tag: Int(NSTextFinder.Action.previousMatch.rawValue))
-            add(m, "Use Selection for Find", f, "e", tag: Int(NSTextFinder.Action.setSearchString.rawValue))
+            add(m, "Find…", #selector(EditorWindowController.showFind(_:)), "f")
+            add(m, "Find and Replace…", #selector(EditorWindowController.showReplace(_:)), "f", [.command, .option])
+            add(m, "Find Next", #selector(EditorWindowController.findNext(_:)), "g")
+            add(m, "Find Previous", #selector(EditorWindowController.findPrevious(_:)), "g", [.command, .shift])
+            add(m, "Use Selection for Find", #selector(EditorWindowController.useSelectionForFind(_:)), "e")
             m.addItem(.separator())
             add(m, "Go to Line…", #selector(EditorWindowController.goToLine(_:)), "l")
         }

@@ -8,6 +8,8 @@ final class NoteyTextView: NSTextView {
     /// Set by the pane; asked before every insert that should be refused (read-only tabs).
     var isReadOnlyTab = false
     var drawCurrentLine = true
+    /// Esc: lets the window close the find bar. Returns whether it handled the key.
+    var onEscape: (() -> Bool)?
     /// This tab's indentation (detected or chosen); nil follows the preferences.
     var indentOverride: IndentStyle?
     var indentStyle: IndentStyle { indentOverride ?? settings.indentStyle }
@@ -15,6 +17,11 @@ final class NoteyTextView: NSTextView {
     override var isEditable: Bool {
         get { super.isEditable && !isReadOnlyTab }
         set { super.isEditable = newValue }
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        if onEscape?() == true { return }
+        super.cancelOperation(sender)
     }
 
     // MARK: replacing text as one undo step

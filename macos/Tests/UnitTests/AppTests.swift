@@ -105,3 +105,197 @@ final class TextViewTests: XCTestCase {
         XCTAssertEqual(tv.string, "a\nb\nc")
     }
 }
+
+
+final class FindBarTests: XCTestCase {
+    var controller: EditorWindowController!
+    var dir: String!
+
+    override func setUp() {
+        super.setUp()
+        dir = NSTemporaryDirectory() + "notey-find-\(UUID().uuidString)"
+        setenv("NOTEY_SESSION_DIR", dir, 1)
+        UserDefaults.standard.set(false, forKey: "rememberSearchHistory")
+        controller = EditorWindowController()
+        controller.start()
+        controller.find.bar.setOptions(caseSensitive: false, wholeWord: false, regex: false)
+        controller.find.bar.scope = .tab
+    }
+
+    override func tearDown() {
+        controller.find.close()
+        controller = nil
+        unsetenv("NOTEY_SESSION_DIR")
+        try? FileManager.default.removeItem(atPath: dir)
+        UserDefaults.standard.removeObject(forKey: "rememberSearchHistory")
+        super.tearDown()
+    }
+
+    var tv: NoteyTextView { controller.currentPane!.textView }
+    var find: FindCoordinator { controller.find }
+
+    func load(_ text: String) {
+        controller.currentPane!.load(text)
+        tv.setSelectedRange(NSRange(location: 0, length: 0))
+    }
+
+    func query(_ q: String, replace: String = "") {
+        find.show(replace: true)
+        find.bar.findField.stringValue = q
+        find.bar.replaceField.stringValue = replace
+    }
+
+    func testFindNextSelectsEachMatchAndWraps() {
+        load("one two one two")
+        query("two")
+        find.findStep(forward: true)
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 4, length: 3))
+        find.findStep(forward: true)
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 12, length: 3))
+        XCTAssertEqual(find.bar.messageText, "")
+        find.findStep(forward: true)
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 4, length: 3))
+        XCTAssertEqual(find.bar.messageText, "Wrapped")
+        find.findStep(forward: false)
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 12, length: 3))
+        XCTAssertEqual(find.bar.messageText, "Wrapped")
+    }
+
+    func testNoMatchSaysSoAndLeavesTheSelection() {
+        load("abc")
+        query("zzz")
+        find.findStep(forward: true)
+        XCTAssertEqual(find.bar.messageText, "No results")
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 0, length: 0))
+    }
+
+    func testReplaceAllIsOneUndoStepAndReportsTheCount() {
+        load("foo bar foo\nfoo")
+        query("foo", replace: "x")
+        find.findReplaceAll()
+        XCTAssertEqual(tv.string, "x bar x\nx")
+        XCTAssertEqual(find.bar.messageText, "Replaced 3")
+        tv.undoManager?.undo()
+        XCTAssertEqual(tv.string, "foo bar foo\nfoo")
+    }
+
+    func testReplaceCurrentReplacesTheSelectedMatchThenAdvances() {
+        load("a1 a2 a3")
+        query("a\\d", replace: "Z")
+        find.bar.setOptions(caseSensitive: false, wholeWord: false, regex: true)
+        find.findStep(forward: true)
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 0, length: 2))
+        find.findReplaceCurrent()
+        XCTAssertEqual(tv.string, "Z a2 a3")
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 2, length: 2))
+        find.findReplaceCurrent()
+        find.findReplaceCurrent()
+        XCTAssertEqual(tv.string, "Z Z Z")
+    }
+
+    func testReplaceCurrentOnANonMatchOnlyMovesToTheNextMatch() {
+        load("cat dog cat")
+        query("cat", replace: "bird")
+        tv.setSelectedRange(NSRange(location: 4, length: 3))  // "dog"
+        find.findReplaceCurrent()
+        XCTAssertEqual(tv.string, "cat dog cat")
+        XCTAssertEqual(tv.selectedRange(), NSRange(location: 8, length: 3))
+    }
+
+    func testRegexGroupsAndEscapesInTheReplacement() {
+        load("john@x.org, mary@y.org")
+        query("(\\w+)@(\\w+)", replace: "$2:\\1\\t")
+        find.bar.setOptions(caseSensitive: false, wholeWord: false, regex: true)
+        find.findReplaceAll()
+        XCTAssertEqual(tv.string, "x:john\t.org, y:mary\t.org")
+    }
+
+    func testPlainModeTreatsThePatternAndReplacementLiterally() {
+        load("a.b a+b axb")
+        query("a.b", replace: "$1\\n")
+        find.findReplaceAll()
+        XCTAssertEqual(tv.string, "$1\\n a+b axb")
+    }
+
+    func testMatchCaseAndWholeWord() {
+        load("Cat cat concat")
+        query("cat", replace: "X")
+        find.bar.setOptions(caseSensitive: true, wholeWord: true, regex: false)
+        find.findReplaceAll()
+        XCTAssertEqual(tv.string, "Cat X concat")
+    }
+
+    func testInvalidRegexShowsTheEngineErrorAndChangesNothing() {
+        load("(a)")
+        query("(", replace: "x")
+        find.bar.setOptions(caseSensitive: false, wholeWord: false, regex: true)
+        find.findReplaceAll()
+        XCTAssertEqual(tv.string, "(a)")
+        XCTAssertFalse(find.bar.messageText.isEmpty)
+    }
+
+    func testSelectionScopeLimitsReplaceAll() {
+        load("aa aa aa")
+        tv.setSelectedRange(NSRange(location: 3, length: 2))
+        query("a", replace: "b")
+        find.bar.scope = .selection
+        find.findScopeChanged()
+        find.findReplaceAll()
+        XCTAssertEqual(tv.string, "aa bb aa")
+    }
+
+    func testSelectionScopeWithNothingSelectedFallsBackToThisTab() {
+        load("aa")
+        query("a")
+        find.bar.scope = .selection
+        find.findScopeChanged()
+        XCTAssertEqual(find.bar.scope, .tab)
+    }
+
+    func testReadOnlyTabsAreNotReplaced() {
+        load("foo")
+        controller.workspace.active?.readOnly = true
+        controller.currentPane?.applySettings()
+        tv.isReadOnlyTab = true
+        query("foo", replace: "x")
+        find.findReplaceAll()
+        XCTAssertEqual(tv.string, "foo")
+        XCTAssertEqual(find.bar.messageText, "This tab is read-only.")
+    }
+
+    func testEscapeInTheEditorClosesTheBarOnlyWhileItIsOpen() {
+        load("x")
+        XCTAssertEqual(tv.onEscape?(), false)
+        query("x")
+        XCTAssertTrue(find.isOpen)
+        XCTAssertEqual(tv.onEscape?(), true)
+        XCTAssertFalse(find.isOpen)
+    }
+
+    func testFindFillsFromASingleLineSelection() {
+        load("hello world")
+        tv.setSelectedRange(NSRange(location: 6, length: 5))
+        find.show(replace: false)
+        XCTAssertEqual(find.bar.findField.stringValue, "world")
+        load("a\nb")
+        tv.setSelectedRange(NSRange(location: 0, length: 3))
+        find.bar.findField.stringValue = "keep"
+        find.show(replace: false)
+        XCTAssertEqual(find.bar.findField.stringValue, "keep", "a multi-line selection is not used as the query")
+    }
+
+    func testAllTabsStepMovesToTheNextTabWithAMatch() {
+        load("none here")
+        let first = controller.workspace.active!
+        let second = controller.workspace.newUntitled()
+        controller.showActive()
+        controller.currentPane!.load("one needle")
+        controller.workspace.activeID = first.id
+        controller.showActive()
+        query("needle")
+        find.bar.scope = .allTabs
+        find.findStep(forward: true)
+        XCTAssertEqual(controller.workspace.activeID, second.id)
+        XCTAssertEqual(controller.currentPane!.textView.selectedRange(), NSRange(location: 4, length: 6))
+    }
+}

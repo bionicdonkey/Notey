@@ -149,16 +149,15 @@ extension EditorWindowController: NSMenuItemValidation, NSToolbarDelegate {
             "new": ("plus", "New Tab", #selector(newTab(_:))),
             "open": ("folder", "Open", #selector(openDocument(_:))),
             "save": ("square.and.arrow.down", "Save", #selector(saveDocument(_:))),
-            "find": ("magnifyingglass", "Find", #selector(NSResponder.performTextFinderAction(_:))),
+            "find": ("magnifyingglass", "Find", #selector(showFind(_:))),
         ]
         guard let (symbol, label, action) = spec[id.rawValue] else { return nil }
         let item = NSToolbarItem(itemIdentifier: id)
         item.label = label
         item.toolTip = label
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
-        item.target = id.rawValue == "find" ? nil : self
+        item.target = self
         item.action = action
-        if id.rawValue == "find" { item.tag = Int(NSTextFinder.Action.showFindInterface.rawValue) }
         return item
     }
 
