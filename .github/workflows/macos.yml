@@ -1,0 +1,130 @@
+name: macOS
+
+# Builds and tests the macOS app on GitHub's own runners, twice: on Apple silicon (arm64) and on
+# Intel (x86_64). The app is one universal binary, so each runner compiles both halves and runs the
+# half it can, which means CI executes both architectures.
+#
+# On a `v*` tag, a release job also builds the universal .dmg and attaches it to the release that
+# the Debian workflow creates. The .dmg is ad-hoc signed and not notarized (there is no Apple
+# Developer ID behind it); the README explains how to open it.
+#
+# Unverified until it has run: the runner labels (`macos-15`, `macos-15-intel`) and that the
+# default Xcode on them is 16 or newer (the generated project needs it).
+on:
+  push:
+    # `tags` alone would stop branch pushes from triggering the workflow, so branches are listed too.
+    branches:
+      - '**'
+    paths:
+      - 'macos/**'
+      - 'spec/**'
+      - 'Cargo.toml'
+      - 'scripts/check-separation.sh'
+      - '.github/workflows/macos.yml'
+    tags:
+      - 'v*'
+  pull_request:
+    paths:
+      - 'macos/**'
+      - 'spec/**'
+      - 'Cargo.toml'
+      - 'scripts/check-separation.sh'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v4
+
+      - name: Host
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          swift --version
+          test "$(uname -m)" = "${{ matrix.arch }}"
+
+      - name: The two apps stay separate
+        run: sh scripts/check-separation.sh
+
+      - name: The generated project is up to date
+        run: |
+          python3 macos/tools/gen-xcodeproj.py
+          git diff --exit-code -- macos/Notey.xcodeproj
+
+      - name: Swift packages, universal app build and unit tests
+        # Tests the packages, builds arm64 + x86_64 and checks both are in the app, then runs the
+        # app's unit tests for this runner's architecture.
+        run: |
+          cd macos
+          sh scripts/xcode-test.sh
+
+      - name: Keep the test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcode-logs-${{ matrix.arch }}
+          path: macos/.dd/logs
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release:
+    # Only for a `vX.Y.Z` tag, and only after both runners passed.
+    needs: macos
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v4
+
+      - name: Build the universal .dmg
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd macos
+          sh scripts/release.sh --version "${TAG#v}"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp build/release/Notey-*.dmg build/release/Notey-*.dmg.sha256 "$GITHUB_WORKSPACE/dist/"
+
+      - name: Upload the .dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: notey-${{ github.ref_name }}-macos
+          path: dist/Notey-*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach the .dmg to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          # The Debian workflow creates the release; whichever job gets there first makes it.
+          gh release view "$TAG" > /dev/null 2>&1 \
+            || gh release create "$TAG" --title "NoteyMcNoteface ${TAG#v}" --generate-notes > /dev/null 2>&1 \
+            || sleep 20
+          gh release upload "$TAG" dist/Notey-* --clobber

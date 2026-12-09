@@ -95,6 +95,23 @@ Requires GTK 4.12, libadwaita 1.4 and GtkSourceView 5, which Ubuntu 24.04, Zorin
 To remove it: `sudo apt remove notey`. Your settings and session in `~/.config/notey` and
 `~/.local/share/notey` are left alone.
 
+### On macOS
+
+Download `Notey-<version>.dmg` from the **Releases** page and drag Notey into Applications. It is a
+native AppKit app (a separate codebase in [`macos/`](macos/), see [`docs/macos.md`](docs/macos.md))
+and one universal build runs on Intel and Apple silicon, macOS 14 or newer.
+
+The app is **not signed with an Apple Developer ID**, so macOS blocks it the first time. On macOS 15
+(Sequoia), try to open Notey once, then open **System Settings ▸ Privacy & Security**, scroll down to
+"Notey was blocked" and click **Open Anyway**. Or remove the quarantine flag in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Notey.app
+```
+
+You only have to do this once. The macOS app is younger than the Linux one; what it does not have yet
+is listed in [`docs/macos.md`](docs/macos.md).
+
 ### From source
 
 ```bash
@@ -166,6 +183,8 @@ described in [`docs/testing.md`](docs/testing.md); what automation cannot click 
 | `src/ui/` | Window, tabs, find bar, status bar menus, quick-actions bar, preferences |
 | `tests/` | Integration, property, window-scenario and process tests, plus fixtures |
 | `packaging/`, `resources/` | Debian package script, desktop file, icons, metainfo |
+| `macos/` | The macOS app: `NoteyCore` (Swift port of `src/core`, tested with `swift test`), the AppKit app, scripts and the Xcode project generator |
+| `spec/` | Fixtures both apps read; neither app reaches into the other (`scripts/check-separation.sh`) |
 | `docs/` | [`plan.md`](docs/plan.md), [`spec.md`](docs/spec.md), [`testing.md`](docs/testing.md), [`acceptance.md`](docs/acceptance.md) |
 
 ## Limitations
