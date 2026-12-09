@@ -32,7 +32,7 @@ enum MainMenu {
             let services = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
             let sm = NSMenu(title: "Services")
             services.submenu = sm
-            NSApp.servicesMenu = sm
+            NSApplication.shared.servicesMenu = sm
             m.addItem(services)
             m.addItem(.separator())
             add(m, "Hide Notey", #selector(NSApplication.hide(_:)), "h")
@@ -148,12 +148,12 @@ enum MainMenu {
             add(m, "Zoom", #selector(NSWindow.performZoom(_:)))
             m.addItem(.separator())
             add(m, "Bring All to Front", #selector(NSApplication.arrangeInFront(_:)))
-            NSApp.windowsMenu = m
+            NSApplication.shared.windowsMenu = m
         }
 
         submenu("Help") { m in
             add(m, "Notey on GitHub", #selector(AppDelegate.openHomepage(_:)), target: appDelegate)
-            NSApp.helpMenu = m
+            NSApplication.shared.helpMenu = m
         }
         return main
     }

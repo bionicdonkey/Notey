@@ -40,6 +40,9 @@ SPEC = {
         "CLANG_ENABLE_MODULES": "YES",
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
         "ENABLE_HARDENED_RUNTIME": "YES",
+        # Previews add an unsigned __preview.dylib that breaks ad-hoc signing of a universal build.
+        # The debug dylib stays: the unit tests run in xctest and find the app's code in it.
+        "ENABLE_PREVIEWS": "NO",
         "MARKETING_VERSION": crate_version(),
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "CURRENT_PROJECT_VERSION": "1",
