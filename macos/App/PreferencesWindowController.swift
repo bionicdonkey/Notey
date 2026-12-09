@@ -51,6 +51,8 @@ struct PreferencesView: View {
             }
             .tabItem { Label("Editor", systemImage: "text.cursor") }
             .padding(20)
+            // Fill the tab and sit at the top; a short page would otherwise float in the middle.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
             Form {
                 Picker("Theme", selection: $appearance) {
@@ -61,6 +63,8 @@ struct PreferencesView: View {
             }
             .tabItem { Label("Appearance", systemImage: "circle.lefthalf.filled") }
             .padding(20)
+            // Fill the tab and sit at the top; a short page would otherwise float in the middle.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
             Form {
                 Picker("Default encoding", selection: $defaultEncoding) {
@@ -75,6 +79,8 @@ struct PreferencesView: View {
             }
             .tabItem { Label("Files", systemImage: "doc") }
             .padding(20)
+            // Fill the tab and sit at the top; a short page would otherwise float in the middle.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
             Form {
                 Toggle("Remember tabs between sessions", isOn: $rememberSession)
@@ -87,6 +93,8 @@ struct PreferencesView: View {
             }
             .tabItem { Label("Session", systemImage: "clock.arrow.circlepath") }
             .padding(20)
+            // Fill the tab and sit at the top; a short page would otherwise float in the middle.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .frame(width: 520, height: 400)
     }
