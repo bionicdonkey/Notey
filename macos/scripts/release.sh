@@ -52,7 +52,8 @@ archs="$(lipo -archs "$app/Contents/MacOS/$app_name")"
 echo "$app_name: $archs"
 case "$archs" in *arm64*x86_64*|*x86_64*arm64*) ;; *) echo "release: $app_name is not universal" >&2; exit 1 ;; esac
 # Nothing in the bundle may point at this machine.
-if otool -L "$app/Contents/MacOS/$app_name" | tail -n +2 | grep -Ev '^\s+(/System/Library/|/usr/lib/|@rpath/|@executable_path/)'; then
+# A universal binary prints one "(architecture ...):" header per slice; only the indented lines are libraries.
+if otool -L "$app/Contents/MacOS/$app_name" | grep -E '^[[:space:]]' | grep -Ev '^\s+(/System/Library/|/usr/lib/|@rpath/|@executable_path/)'; then
     echo "release: the app links a library from outside the system" >&2
     exit 1
 fi
